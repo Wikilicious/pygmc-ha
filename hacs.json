@@ -1,5 +1,5 @@
 {
-  "name": "PyGMC (GQ GMC Geiger Counter)",
+  "name": "PyGMC Geiger Counters",
   "filename": "pygmc.zip",
   "homeassistant": "2025.2.0",
   "zip_release": true

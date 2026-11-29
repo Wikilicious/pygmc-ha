@@ -4,11 +4,11 @@
 [![Validate](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml)
 [![Test](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml)
 
-Monitor background radiation in Home Assistant with a GQ Electronics GMC Geiger counter plugged in over USB. The integration reads counts per minute and the dose rate from the counter every minute, entirely locally, using the [pygmc](https://github.com/Wikilicious/pygmc) library.
+PyGMC brings your Geiger counter into Home Assistant. Plug the counter in over USB and PyGMC reads counts per minute and the dose rate every minute, entirely locally. PyGMC is built on the [pygmc](https://github.com/Wikilicious/pygmc) library, from the same author.
 
 ## Supported devices
 
-Every model pygmc supports:
+PyGMC works with every counter the pygmc library supports, currently these GQ Electronics models:
 
 | Series | Models |
 |---|---|
@@ -19,7 +19,7 @@ Every model pygmc supports:
 | GMC-800 | GMC-800 |
 | GMC-SE | GMC-SE |
 
-A counter pygmc does not recognize is refused during setup with the version it reports. Please [open a pygmc issue](https://github.com/Wikilicious/pygmc/issues) with that version.
+If PyGMC does not recognize a counter, setup stops and shows the version the counter reports. [Open a pygmc issue](https://github.com/Wikilicious/pygmc/issues) with that version to get it supported.
 
 ## Sensors
 
@@ -44,7 +44,7 @@ Each counter becomes one device with the sensors its model supports:
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wikilicious&repository=pygmc-ha&category=integration)
 
 1. In HACS, open the menu and select **Custom repositories**. Add `https://github.com/Wikilicious/pygmc-ha` with the type **Integration**.
-2. Search for **PyGMC**, download it, and restart Home Assistant.
+2. Search for **PyGMC Geiger Counters**, download it, and restart Home Assistant.
 
 Home Assistant 2025.2 or newer is required.
 
@@ -56,12 +56,12 @@ Copy `custom_components/pygmc` from the [latest release](https://github.com/Wiki
 
 Plug the counter into the machine running Home Assistant and switch it on. Then:
 
-- **If Home Assistant offers a discovered "PyGMC" device**, select **Add**. GMC counters use a common USB serial adapter (CH340) that other hardware uses too, so Home Assistant only talks to the port once you confirm.
-- **Otherwise**, go to **Settings** > **Devices & services** > **Add integration** > **PyGMC**.
+- **If PyGMC Geiger Counters appears under Discovered** in **Settings** > **Devices & services**, select **Add**, then **Submit**. PyGMC sends nothing to the port before you select Submit, since other devices, such as Arduino boards, can use the same USB chip as the counter.
+- **Otherwise**, go to **Settings** > **Devices & services** > **Add integration** > **PyGMC Geiger Counters**.
 
-The only setting is the **Serial port**. Pick it from the list or type its path. Prefer a `/dev/serial/by-id/...` path over `/dev/ttyUSB0`, which can change when devices are plugged in a different order. The baud rate is detected automatically.
+The only setting is the **Serial port**. Pick it from the list or type its path. Prefer a `/dev/serial/by-id/...` path over `/dev/ttyUSB0`, which can change when devices are plugged in a different order. PyGMC detects the model and baud rate on its own.
 
-To move the counter to another port later, select **Reconfigure** on its entry. A counter found on a new port during setup or discovery also updates its existing entry.
+To move the counter to another port later, select **Reconfigure** on its entry. If PyGMC finds a configured counter on a new port during setup or discovery, it updates that counter's entry instead of adding a duplicate.
 
 ### Giving Home Assistant access to the counter
 
@@ -74,7 +74,7 @@ To move the counter to another port later, select **Reconfigure** on its entry. 
 
 ## Data updates
 
-The counter is polled once a minute. Counts per minute is itself a rolling 60-second count, so each poll is a fresh, independent sample, and the long-term statistics of every sensor are recorded.
+PyGMC polls the counter once a minute. Counts per minute is itself a rolling 60-second count, so each poll is a fresh, independent sample, and the long-term statistics of every sensor are recorded.
 
 To poll more often, disable polling for the entry (on its menu, **System options**) and refresh the sensors from an automation:
 
@@ -121,8 +121,8 @@ Other ideas:
 
 ## Known limitations
 
-- **One program per port.** While Home Assistant has the counter open, GQ Data Viewer, pygmc scripts and other programs cannot share it, and the other way around.
-- **Several CH340 adapters share one by-id path.** These adapters have no USB serial number, so two of them, for example a counter and another device, compete for the same `/dev/serial/by-id/` link. The integration checks the counter's serial number on every connection and raises a repair issue if the wrong device answers. Use a `/dev/serial/by-path/` path in that case.
+- **One program per port.** While PyGMC has the counter open, other programs, such as GQ Data Viewer and pygmc scripts, cannot use it, and the other way around.
+- **Several CH340 adapters share one by-id path.** GQ counters use the CH340 USB chip, which has no USB serial number. Two of these adapters, for example a counter and another device, compete for the same `/dev/serial/by-id/` link. PyGMC checks the counter's serial number on every connection and raises a repair issue if a different counter answers. Use a `/dev/serial/by-path/` path in that case.
 - **Counter settings are read at connection time.** After changing the calibration on the counter, reload the entry so the dose rate uses the new points.
 - **Not exposed:** history logs stored on the counter, the separate high and low dose tubes of the GMC-500+, and the Wi-Fi and GMCmap upload settings of the 500 and 600 series.
 
@@ -134,10 +134,10 @@ When the counter cannot be read, its sensors become unavailable and the entry sh
 |---|---|
 | Serial port does not exist | Check the cable and that the counter is switched on. On Container and VM installations, pass the port through as described above. If the port vanishes moments after plugging the counter into an Ubuntu host, the brltty package has mistaken its adapter for a braille display: remove it with `sudo apt remove brltty`, or comment out its `1a86/7523` rule in `/usr/lib/udev/rules.d/85-brltty.rules`, then plug the counter in again. |
 | Home Assistant is not allowed to open the port | On Core installations, add the Home Assistant user to the `dialout` group as described above. |
-| The counter does not answer | Check that the counter is on and that no other program is using the port. |
+| No answer from the counter | Check that the counter is on and that no other program is using the port. |
 | A different counter answers | Plug in the right counter, or select **Reconfigure** on the entry and choose the counter's new port. |
 
-The integration keeps retrying and recovers by itself once the problem is fixed; repairs then clear themselves.
+PyGMC keeps retrying and recovers by itself once the problem is fixed; repairs then clear themselves.
 
 When reporting a problem, include:
 
@@ -146,8 +146,8 @@ When reporting a problem, include:
 
 ## Removal
 
-1. Go to **Settings** > **Devices & services**, select **PyGMC**, and on the entry's menu select **Delete**.
-2. If you installed with HACS, remove **PyGMC** in HACS and restart Home Assistant.
+1. Go to **Settings** > **Devices & services**, select **PyGMC Geiger Counters**, and on the entry's menu select **Delete**.
+2. If you installed with HACS, remove **PyGMC Geiger Counters** in HACS and restart Home Assistant.
 
 ## Development
 
@@ -158,7 +158,7 @@ uv sync --group dev   # Python 3.14 virtual environment with Home Assistant and 
 uv run pytest         # tests, with 100% coverage required
 uv run ruff check && uv run ruff format --check
 uv run mypy           # strict type checking
-scripts/develop       # Home Assistant at http://localhost:8123 with the integration loaded
+scripts/develop       # Home Assistant at http://localhost:8123 with PyGMC loaded
 ```
 
 - **Tests need no hardware.** `tests/fake_gmc.py` emulates counters at the serial level, so pygmc's discovery, model detection and calibration code runs unmodified.

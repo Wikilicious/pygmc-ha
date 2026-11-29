@@ -3,7 +3,7 @@
     "flow_title": "{port}",
     "step": {
       "user": {
-        "description": "Select the serial port your GMC counter is plugged into, or type its path.",
+        "description": "Select the serial port your Geiger counter is plugged into, or type its path. PyGMC detects the model and baud rate on its own.",
         "data": {
           "port": "Serial port"
         },
@@ -12,8 +12,8 @@
         }
       },
       "usb_confirm": {
-        "title": "Possible GMC Geiger counter",
-        "description": "A USB serial adapter of the kind used in GQ GMC Geiger counters was plugged in at {port}. Other hardware uses the same adapter, so Home Assistant only talks to it once you confirm. Check it for a GMC counter?"
+        "title": "PyGMC found a Geiger counter",
+        "description": "Select **Submit** to connect to the counter at {port}. PyGMC reads its model and serial number, detects the baud rate, and adds sensors for counts per minute, dose rate, and anything else the model supports.\n\n*Other devices with the same USB chip, such as Arduino and ESP boards, can show up here too. PyGMC sends nothing to the port until you select Submit.*"
       },
       "reconfigure": {
         "description": "Select the serial port the counter is plugged into now.",
@@ -28,16 +28,16 @@
     "error": {
       "port_not_found": "{port} does not exist. Check that the counter is plugged in.",
       "permission_denied": "Home Assistant is not allowed to open {port}. See the troubleshooting section of the documentation.",
-      "no_response": "No GMC counter answered on {port}. Check that the counter is switched on and that no other program is using the port.",
+      "no_response": "PyGMC got no answer from {port}. Check that the counter is switched on and that no other program is using the port.",
       "communication_error": "Communicating with the counter on {port} failed: {error}",
-      "unsupported_model": "The counter reports version \"{version}\", which pygmc does not support yet.",
+      "unsupported_model": "The counter reports version \"{version}\", which PyGMC does not support yet.",
       "unknown": "Unexpected error. Check the logs for details."
     },
     "abort": {
       "already_configured": "This counter is already configured.",
       "already_in_progress": "Setup of this counter is already in progress.",
-      "not_gmc_device": "No GMC counter answered on {port}, so the adapter belongs to other hardware.",
-      "unsupported_model": "The counter reports version \"{version}\", which pygmc does not support yet.",
+      "not_gmc_device": "PyGMC got no answer from {port}. If this is your counter, switch it on and add PyGMC again. Otherwise, the port belongs to other hardware.",
+      "unsupported_model": "The counter reports version \"{version}\", which PyGMC does not support yet.",
       "reconfigure_successful": "The counter was reconfigured.",
       "wrong_device": "A different counter answered on that port. Plug in the counter this entry belongs to, or add the other counter as a new device."
     }
@@ -72,7 +72,7 @@
       "message": "Communicating with the counter on {port} failed: {error}"
     },
     "unsupported_model": {
-      "message": "The counter on {port} reports version \"{version}\", which pygmc does not support."
+      "message": "The counter on {port} reports version \"{version}\", which PyGMC does not support."
     },
     "device_mismatch": {
       "message": "A different counter, with serial number {serial_number}, answers on {port}."
