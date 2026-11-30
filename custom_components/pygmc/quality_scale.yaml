@@ -8,7 +8,7 @@ rules:
     comment: The integration provides no actions.
   appropriate-polling:
     status: done
-    comment: Polled once a minute; CPM is itself a rolling 60 second count.
+    comment: Polled every 30 seconds.
   brands: done
   common-modules: done
   config-flow-test-coverage: done

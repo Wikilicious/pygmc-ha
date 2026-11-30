@@ -12,11 +12,17 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.pygmc.const import CONF_BAUDRATE, DOMAIN
+from custom_components.pygmc.const import CONF_BAUDRATE, DOMAIN, SCAN_INTERVAL
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_PORT, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    CONF_PORT,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.setup import async_setup_component
 
 from .conftest import setup_integration
 from .fake_gmc import OTHER_SERIAL_NUMBER, FakeBus, FakeGMC, gmc_320
@@ -32,7 +38,7 @@ needs_non_root = pytest.mark.skipif(
 
 async def next_poll(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     """Advance time to the next scheduled poll."""
-    freezer.tick(timedelta(minutes=1))
+    freezer.tick(SCAN_INTERVAL)
     async_fire_time_changed(hass)
     # Scheduled refreshes run as background tasks.
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -230,3 +236,24 @@ async def test_baudrate_change_remembered(
     assert config_entry.state is ConfigEntryState.LOADED
     assert config_entry.data[CONF_BAUDRATE] == 57600
     assert config_entry.data[CONF_PORT]
+
+
+async def test_update_entity_every_second(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    counter: FakeGMC,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """An automation can poll the counter every second with update_entity."""
+    await setup_integration(hass, config_entry)
+    assert await async_setup_component(hass, "homeassistant", {})
+
+    for cpm in (25, 30):
+        counter.cpm = cpm
+        await hass.services.async_call(
+            "homeassistant", "update_entity", {ATTR_ENTITY_ID: CPM}, blocking=True
+        )
+        assert hass.states.get(CPM).state == str(cpm)
+        # Past the 1 second cooldown. HA's default would hold the next call for 10 s.
+        freezer.tick(timedelta(seconds=1))
+        async_fire_time_changed(hass)

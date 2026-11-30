@@ -11,10 +11,9 @@ MANUFACTURER: Final = "GQ Electronics"
 
 CONF_BAUDRATE: Final = "baudrate"
 
-# CPM on a GMC is a rolling 60 second count. Polling once a minute = one independent
-# sample per window. Polling faster just re-reads mostly the same 60 seconds.
-# Want more anyway? Disable polling on the entry & call homeassistant.update_entity.
-SCAN_INTERVAL: Final = timedelta(minutes=1)
+# Fixed on purpose: HA's quality scale (appropriate-polling) has the integration pick
+# the interval, not the user. Want it faster? An automation, see README > Data updates.
+SCAN_INTERVAL: Final = timedelta(seconds=30)
 
 # CH340 USB-to-serial chip inside GMC counters - same defaults pygmc uses in
 # get_gmc_usb_devices(). It's a generic chip... plenty of other hardware uses it.

@@ -1,6 +1,6 @@
 {
   "domain": "pygmc",
-  "name": "PyGMC Geiger Counters",
+  "name": "PyGMC Geiger Counter",
   "categories": ["sensors"],
   "codeowners": ["@Wikilicious"],
   "config_flow": true,

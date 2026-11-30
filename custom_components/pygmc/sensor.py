@@ -47,7 +47,6 @@ SENSORS: Final = (
         suggested_display_precision=3,
     ),
     SensorEntityDescription(
-        # A one second count sampled once a minute is mostly noise. Off by default.
         key="cps",
         translation_key="cps",
         native_unit_of_measurement="CPS",

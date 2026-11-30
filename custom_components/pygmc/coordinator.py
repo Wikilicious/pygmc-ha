@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_BAUDRATE, DOMAIN, LOGGER, SCAN_INTERVAL, TROUBLESHOOTING_URL
@@ -80,6 +81,13 @@ class GMCCoordinator(DataUpdateCoordinator[GMCData]):
             config_entry=entry,
             name=DOMAIN,
             update_interval=SCAN_INTERVAL,
+            # HA caps custom refreshes at 10s.
+            # While not supported nor encouraged...
+            # this debouncer allows users to manually poll faster than 10s yet up to 1s.
+            # -Thomaz
+            request_refresh_debouncer=Debouncer(
+                hass, LOGGER, cooldown=1, immediate=True
+            ),
         )
         self._device: GMCDevice | None = None
         # One serial port, one conversation at a time. Two ways to overlap:

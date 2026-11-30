@@ -34,8 +34,8 @@ Each counter becomes one device with the sensors its model supports:
 | Temperature (diagnostic) | °C | 300, 320 series, SE | No |
 
 - **Dose rate** is calculated from counts per minute with the calibration points stored in your counter, so it matches the counter's display.
-- **Counts per second** is disabled by default: a one-second count sampled once a minute is mostly noise.
-- **Temperature** is disabled by default because the sensor needs a few readings to settle. Enable either from the entity settings.
+- **Temperature** is disabled by default because the sensor needs a few readings to settle.
+- **Disabled sensors** can be enabled from the entity settings.
 
 ## Installation
 
@@ -74,23 +74,26 @@ To move the counter to another port later, select **Reconfigure** on its entry. 
 
 ## Data updates
 
-PyGMC polls the counter once a minute. Counts per minute is itself a rolling 60-second count, so each poll is a fresh, independent sample, and the long-term statistics of every sensor are recorded.
+PyGMC polls the counter every 30 seconds, and every sensor records long-term statistics.
 
-To poll more often, disable polling for the entry (on its menu, **System options**) and refresh the sensors from an automation:
+The interval is fixed on purpose. PyGMC follows Home Assistant's [integration quality scale](https://contributors.home-assistant.io/core/quality-scale/), see [quality_scale.yaml](custom_components/pygmc/quality_scale.yaml). Its [polling rule](https://contributors.home-assistant.io/core/quality-scale/appropriate-polling/) leaves the interval to the integration, not the user, and points anyone who needs a different rate to an automation.
+
+**Tip: poll faster.** Home Assistant has a [built-in way](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval) to set your own interval:
+
+1. On the entry's menu, select **System options** and turn off **Enable polling for changes**.
+2. Add an automation that refreshes one of the counter's sensors. All of its sensors update together.
 
 ```yaml
 automation:
-  - alias: Poll the Geiger counter every 10 seconds
+  - alias: Poll the Geiger counter every 5 seconds
     triggers:
       - trigger: time_pattern
-        seconds: /10
+        seconds: /5
     actions:
       - action: homeassistant.update_entity
         target:
           entity_id: sensor.gmc_320_counts_per_minute
 ```
-
-Refreshing one sensor reads the counter once and updates all of its sensors.
 
 ## Examples
 
