@@ -7,8 +7,6 @@ from typing import Final
 DOMAIN: Final = "pygmc"
 LOGGER = logging.getLogger(__package__)
 
-MANUFACTURER: Final = "GQ Electronics"
-
 CONF_BAUDRATE: Final = "baudrate"
 
 # Fixed on purpose: HA's quality scale (appropriate-polling) has the integration pick

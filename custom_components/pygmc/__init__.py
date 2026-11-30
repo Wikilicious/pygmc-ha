@@ -1,4 +1,4 @@
-"""The PyGMC integration - GQ GMC Geiger counters over USB serial."""
+"""The PyGMC integration - Geiger counters over USB serial."""
 
 from __future__ import annotations
 

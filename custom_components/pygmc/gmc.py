@@ -19,7 +19,13 @@ import struct
 from typing import Any, ClassVar, Final
 
 from pygmc import Discovery
-from pygmc.devices import BaseDevice, auto_get_device_from_discovery_details
+from pygmc.devices import (
+    BaseDevice,
+    DeviceRFC1201,
+    DeviceRFC1801,
+    DeviceSpec404,
+    auto_get_device_from_discovery_details,
+)
 
 from .const import LOGGER
 
@@ -37,6 +43,14 @@ OPTIONAL_READINGS: Final = {
     "cps": "get_cps",
     "battery_voltage": "get_voltage",
     "temperature": "get_temp",
+}
+
+# Who makes the counters behind each pygmc protocol. All GQ Electronics for now...
+# pygmc isn't GQ only. A protocol missing here means no manufacturer, never a guess.
+MANUFACTURERS: Final = {
+    DeviceRFC1201: "GQ Electronics",
+    DeviceRFC1801: "GQ Electronics",
+    DeviceSpec404: "GQ Electronics",
 }
 
 # pygmc hands short/garbled replies straight to struct.unpack & friends.
@@ -105,6 +119,8 @@ class GMCIdentity:
     serial_number: str
     model: str
     firmware: str
+    # From MANUFACTURERS, not from the counter. None = pygmc protocol not listed there.
+    manufacturer: str | None
 
 
 def _discover(port: str, baudrate: int | None) -> Any:
@@ -145,11 +161,15 @@ def _discover(port: str, baudrate: int | None) -> Any:
 
 def _identify(port: str, details: Any) -> tuple[GMCIdentity, Callable[..., BaseDevice]]:
     """Get a discovered counter's identity and the pygmc class for its model."""
-    device_class: Callable[..., BaseDevice] | None = (
-        auto_get_device_from_discovery_details(details)
+    device_class: type[BaseDevice] | None = auto_get_device_from_discovery_details(
+        details
     )
     if device_class is None:
         raise UnsupportedModelError(port, version=details.version)
+    manufacturer: str | None = None
+    for protocol, maker in MANUFACTURERS.items():
+        if issubclass(device_class, protocol):
+            manufacturer = maker
     identity = GMCIdentity(
         port=details.port,
         baudrate=details.baudrate,
@@ -158,6 +178,7 @@ def _identify(port: str, details: Any) -> tuple[GMCIdentity, Callable[..., BaseD
         # Full version string is better than nothing.
         model=details.model or details.version,
         firmware=details.revision,
+        manufacturer=manufacturer,
     )
     return identity, device_class
 

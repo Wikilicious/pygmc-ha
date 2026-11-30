@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, MANUFACTURER
+from .const import DOMAIN
 from .coordinator import GMCConfigEntry, GMCCoordinator
 
 if TYPE_CHECKING:
@@ -106,7 +106,7 @@ class GMCSensor(CoordinatorEntity[GMCCoordinator], SensorEntity):
         self._attr_unique_id = f"{identity.serial_number}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, identity.serial_number)},
-            manufacturer=MANUFACTURER,
+            manufacturer=identity.manufacturer,
             model=identity.model,
             name=identity.model,
             serial_number=identity.serial_number,
