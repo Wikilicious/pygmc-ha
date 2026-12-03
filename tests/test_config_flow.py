@@ -102,6 +102,7 @@ async def test_user_flow_finds_baudrate(hass: HomeAssistant, port: str) -> None:
     result = await submit(hass, await start_user_flow(hass), f" {port} ")
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {CONF_PORT: port, CONF_BAUDRATE: 57600}
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_user_flow_port_not_found(
@@ -117,6 +118,7 @@ async def test_user_flow_port_not_found(
     bus.plug(counter)
     result = await submit(hass, result, missing)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 @pytest.mark.parametrize(
@@ -138,13 +140,18 @@ async def test_user_flow_errors(
     error: str,
     placeholders: dict[str, str],
 ) -> None:
-    """Ports without a supported counter are reported."""
+    """Ports without a supported counter are reported; picking a counter then works."""
     port = bus.plug(counter)
     result = await submit(hass, await start_user_flow(hass), port)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error}
     assert result["description_placeholders"] == {"port": port, **placeholders}
     assert not bus.open_connections
+
+    good = bus.plug(gmc_320(), name="ttyUSB1")
+    result = await submit(hass, result, good)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 @needs_non_root
@@ -159,16 +166,21 @@ async def test_user_flow_permission_denied(
     bus.allow_access(port)
     result = await submit(hass, result, port)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_user_flow_communication_error(hass: HomeAssistant, port: str) -> None:
-    """Serial errors pygmc lets through are reported with their message."""
+    """Serial errors pygmc lets through are shown with their message; a retry works."""
     with patch(
         "custom_components.pygmc.gmc.Discovery", side_effect=TimeoutError("timed out")
     ):
         result = await submit(hass, await start_user_flow(hass), port)
     assert result["errors"] == {"base": "communication_error"}
     assert result["description_placeholders"] == {"port": port, "error": "timed out"}
+
+    result = await submit(hass, result, port)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_user_flow_unexpected_error(hass: HomeAssistant, port: str) -> None:
@@ -179,6 +191,7 @@ async def test_user_flow_unexpected_error(hass: HomeAssistant, port: str) -> Non
 
     result = await submit(hass, result, port)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_user_flow_follows_moved_counter(
@@ -212,7 +225,7 @@ async def test_user_flow_hides_configured_ports(
 async def test_user_flow_port_in_use(
     hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry, port: str
 ) -> None:
-    """A typed port another entry uses is refused, by any path, without probing."""
+    """Another entry's port is refused without probing it; a free port then works."""
     config_entry.add_to_hass(hass)
     by_id = bus.directory / "usb-1a86_USB2.0-Serial-if00-port0"
     by_id.symlink_to(port)
@@ -222,6 +235,11 @@ async def test_user_flow_port_in_use(
         assert result["type"] is FlowResultType.FORM
         assert result["errors"] == {"base": "port_in_use"}
     assert not bus.connections
+
+    other = bus.plug(gmc_320(serial_number=OTHER_SERIAL_NUMBER), name="ttyUSB1")
+    result = await submit(hass, result, other)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == OTHER_SERIAL_NUMBER
 
 
 async def test_usb_discovery(hass: HomeAssistant, bus: FakeBus, port: str) -> None:
@@ -286,16 +304,21 @@ async def test_usb_discovery_error_then_retry(
     bus.allow_access(port)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_usb_discovery_unexpected_error(hass: HomeAssistant, port: str) -> None:
-    """Bugs are reported as unknown errors on the confirmation."""
+    """Bugs are reported as unknown errors on the confirmation; a retry works."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USB}, data=usb_discovery(port)
     )
     with patch("custom_components.pygmc.config_flow.probe", side_effect=RuntimeError):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["errors"] == {"base": "unknown"}
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL_NUMBER
 
 
 async def test_usb_discovery_configured_port(
@@ -401,9 +424,9 @@ async def test_reconfigure_errors(
 
 
 async def test_reconfigure_port_in_use(
-    hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry
+    hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry, counter: FakeGMC
 ) -> None:
-    """Moving an entry onto another entry's port is refused."""
+    """Moving onto another entry's port is refused; the counter's new port works."""
     config_entry.add_to_hass(hass)
     other_port = bus.plug(gmc_320(serial_number=OTHER_SERIAL_NUMBER), name="ttyUSB1")
     MockConfigEntry(
@@ -417,3 +440,10 @@ async def test_reconfigure_port_in_use(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "port_in_use"}
+
+    bus.unplug(config_entry.data[CONF_PORT])
+    new_port = bus.plug(counter, name="ttyUSB2")
+    result = await submit(hass, result, new_port)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_PORT] == new_port
