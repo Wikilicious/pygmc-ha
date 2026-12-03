@@ -3,6 +3,8 @@
 Home Assistant custom integration for GQ GMC Geiger counters, built on
 [pygmc](https://github.com/Wikilicious/pygmc) (same author).
 
+Rules shared with other coding agents, translations included: @AGENTS.md
+
 ## Write code like the pygmc author
 
 The reference for style is the pygmc library itself, hand written before AI

@@ -1,0 +1,92 @@
+{
+  "config": {
+    "flow_title": "{port}",
+    "step": {
+      "user": {
+        "description": "Selecione a porta serial à qual o seu contador Geiger está conectado ou digite o caminho dela. O PyGMC detecta o modelo e a taxa de transmissão automaticamente.",
+        "data": {
+          "port": "Porta serial"
+        },
+        "data_description": {
+          "port": "Prefira um caminho /dev/serial/by-id/. Ao contrário de /dev/ttyUSB0, ele não muda quando os dispositivos são conectados em outra ordem."
+        }
+      },
+      "usb_confirm": {
+        "title": "O PyGMC encontrou um contador Geiger",
+        "description": "Selecione **Enviar** para conectar ao contador em {port}. O PyGMC lê o modelo e o número de série dele, detecta a taxa de transmissão e adiciona sensores de contagens por minuto, taxa de dose e tudo o mais que o modelo suportar.\n\n*Outros dispositivos com o mesmo chip USB, como placas Arduino e ESP, também podem aparecer aqui. O PyGMC não envia nada para a porta até você selecionar Enviar.*"
+      },
+      "reconfigure": {
+        "description": "Selecione a porta serial à qual o contador está conectado agora.",
+        "data": {
+          "port": "Porta serial"
+        },
+        "data_description": {
+          "port": "Prefira um caminho /dev/serial/by-id/. Ao contrário de /dev/ttyUSB0, ele não muda quando os dispositivos são conectados em outra ordem."
+        }
+      }
+    },
+    "error": {
+      "port_not_found": "{port} não existe. Verifique se o contador está conectado.",
+      "permission_denied": "O Home Assistant não tem permissão para abrir {port}. Consulte a seção de solução de problemas da documentação.",
+      "port_in_use": "Outra entrada do PyGMC já está usando {port}. Selecione uma porta diferente ou primeiro reconfigure ou exclua essa entrada.",
+      "no_response": "O PyGMC não obteve resposta de {port}. Verifique se o contador está ligado e se nenhum outro programa está usando a porta.",
+      "communication_error": "Falha na comunicação com o contador em {port}: {error}",
+      "unsupported_model": "O contador informa a versão \"{version}\", que o PyGMC ainda não suporta.",
+      "unknown": "Erro inesperado. Verifique os logs para mais detalhes."
+    },
+    "abort": {
+      "already_configured": "Este contador já está configurado.",
+      "already_in_progress": "A configuração deste contador já está em andamento.",
+      "not_gmc_device": "O PyGMC não obteve resposta de {port}. Se este for o seu contador, ligue-o e adicione o PyGMC novamente. Caso contrário, a porta pertence a outro hardware.",
+      "unsupported_model": "O contador informa a versão \"{version}\", que o PyGMC ainda não suporta.",
+      "reconfigure_successful": "O contador foi reconfigurado.",
+      "wrong_device": "Um contador diferente respondeu nessa porta. Conecte o contador ao qual esta entrada pertence ou adicione o outro contador como um novo dispositivo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpm": {
+        "name": "Contagens por minuto"
+      },
+      "dose_rate": {
+        "name": "Taxa de dose"
+      },
+      "cps": {
+        "name": "Contagens por segundo"
+      },
+      "battery_voltage": {
+        "name": "Tensão da bateria"
+      }
+    }
+  },
+  "exceptions": {
+    "port_not_found": {
+      "message": "A porta serial {port} não existe. O contador pode estar desconectado."
+    },
+    "permission_denied": {
+      "message": "O Home Assistant não tem permissão para abrir a porta serial {port}."
+    },
+    "no_response": {
+      "message": "O contador em {port} não responde. Ele pode estar desligado."
+    },
+    "communication_error": {
+      "message": "Falha na comunicação com o contador em {port}: {error}"
+    },
+    "unsupported_model": {
+      "message": "O contador em {port} informa a versão \"{version}\", que o PyGMC não suporta."
+    },
+    "device_mismatch": {
+      "message": "Um contador diferente, com o número de série {serial_number}, responde em {port}."
+    }
+  },
+  "issues": {
+    "permission_denied": {
+      "title": "O Home Assistant não consegue abrir a porta de {title}",
+      "description": "O contador {title} está configurado em {port}, mas o Home Assistant não tem permissão para abri-la.\n\nIsso acontece em instalações do Home Assistant Core quando o usuário que executa o Home Assistant não está no grupo proprietário das portas seriais, geralmente `dialout`. Adicione esse usuário ao grupo, por exemplo com `sudo usermod -aG dialout homeassistant`, e depois reinicie o Home Assistant.\n\nEste problema se resolve sozinho assim que o contador puder ser lido."
+    },
+    "device_mismatch": {
+      "title": "Contador errado na porta de {title}",
+      "description": "O contador que responde em {port} tem o número de série {serial_number} e não é o contador com o qual {title} foi configurado.\n\nIsso acontece quando os contadores são trocados ou quando vários adaptadores do mesmo tipo compartilham o mesmo caminho /dev/serial/by-id/. Conecte o contador certo ou use **Reconfigurar** em {title} para selecionar a nova porta dele. Para usar também o outro contador, adicione-o como um novo dispositivo.\n\nEste problema se resolve sozinho assim que o contador certo responder."
+    }
+  }
+}
