@@ -61,6 +61,12 @@ def _ports_match(port: str, others: set[str]) -> bool:
     return os.path.realpath(port) in {os.path.realpath(other) for other in others}
 
 
+class PortInUseError(GMCError):
+    """Another entry already uses the port."""
+
+    translation_key = "port_in_use"
+
+
 class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for PyGMC."""
 
@@ -172,7 +178,9 @@ class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
                 # is on, cycling through every baudrate would mess with its line
                 # settings.
                 identity = await self._async_probe(
-                    user_input[CONF_PORT], entry.data[CONF_BAUDRATE]
+                    user_input[CONF_PORT],
+                    entry.data[CONF_BAUDRATE],
+                    exclude_entry_id=entry.entry_id,
                 )
             except GMCError as err:
                 errors["base"] = err.translation_key
@@ -200,9 +208,21 @@ class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders=placeholders,
         )
 
-    async def _async_probe(self, port: str, baudrate: int | None = None) -> GMCIdentity:
+    async def _async_probe(
+        self,
+        port: str,
+        baudrate: int | None = None,
+        exclude_entry_id: str | None = None,
+    ) -> GMCIdentity:
         # strip() - a copy-pasted path with a trailing space is not a missing port
-        return await self.hass.async_add_executor_job(probe, port.strip(), baudrate)
+        port = port.strip()
+        # Another entry already talks to this port. pygmc doesn't lock ports, so a
+        # second entry - or this very probe - would talk over it.
+        if await self.hass.async_add_executor_job(
+            _ports_match, port, self._configured_ports(exclude_entry_id)
+        ):
+            raise PortInUseError(port)
+        return await self.hass.async_add_executor_job(probe, port, baudrate)
 
     async def _async_create_entry(self, identity: GMCIdentity) -> ConfigFlowResult:
         await self.async_set_unique_id(identity.serial_number)

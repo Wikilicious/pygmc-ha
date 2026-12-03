@@ -209,6 +209,21 @@ async def test_user_flow_hides_configured_ports(
     assert port_field(result) == ([other], other)
 
 
+async def test_user_flow_port_in_use(
+    hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry, port: str
+) -> None:
+    """A typed port another entry uses is refused, by any path, without probing."""
+    config_entry.add_to_hass(hass)
+    by_id = bus.directory / "usb-1a86_USB2.0-Serial-if00-port0"
+    by_id.symlink_to(port)
+    result = await start_user_flow(hass)
+    for path in (port, str(by_id)):
+        result = await submit(hass, result, path)
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {"base": "port_in_use"}
+    assert not bus.connections
+
+
 async def test_usb_discovery(hass: HomeAssistant, bus: FakeBus, port: str) -> None:
     """A discovered adapter is only probed once the user confirms."""
     result = await hass.config_entries.flow.async_init(
@@ -383,3 +398,22 @@ async def test_reconfigure_errors(
     result = await submit(hass, result, port)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
+
+
+async def test_reconfigure_port_in_use(
+    hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry
+) -> None:
+    """Moving an entry onto another entry's port is refused."""
+    config_entry.add_to_hass(hass)
+    other_port = bus.plug(gmc_320(serial_number=OTHER_SERIAL_NUMBER), name="ttyUSB1")
+    MockConfigEntry(
+        domain=DOMAIN,
+        title="GMC-320",
+        unique_id=OTHER_SERIAL_NUMBER,
+        data={CONF_PORT: other_port, CONF_BAUDRATE: 115200},
+    ).add_to_hass(hass)
+    result = await submit(
+        hass, await config_entry.start_reconfigure_flow(hass), other_port
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "port_in_use"}

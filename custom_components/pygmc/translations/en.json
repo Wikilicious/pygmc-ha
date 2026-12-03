@@ -28,6 +28,7 @@
     "error": {
       "port_not_found": "{port} does not exist. Check that the counter is plugged in.",
       "permission_denied": "Home Assistant is not allowed to open {port}. See the troubleshooting section of the documentation.",
+      "port_in_use": "Another PyGMC entry already uses {port}. Select a different port, or reconfigure or delete that entry first.",
       "no_response": "PyGMC got no answer from {port}. Check that the counter is switched on and that no other program is using the port.",
       "communication_error": "Communicating with the counter on {port} failed: {error}",
       "unsupported_model": "The counter reports version \"{version}\", which PyGMC does not support yet.",
