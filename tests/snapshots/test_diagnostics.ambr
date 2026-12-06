@@ -22,6 +22,9 @@
       'model': 'GMC-320',
       'serial_number': '**REDACTED**',
     }),
+    'entry_data': dict({
+      'baudrate': 115200,
+    }),
     'last_update_success': True,
   })
 # ---

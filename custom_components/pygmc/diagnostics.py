@@ -22,6 +22,8 @@ async def async_get_config_entry_diagnostics(
     coordinator = entry.runtime_data
     return async_redact_data(
         {
+            # What the next reconnect uses. device below is what the counter answered.
+            "entry_data": dict(entry.data),
             "device": asdict(coordinator.identity),
             # Calibration is the first thing to look at when "the dose rate is wrong"
             "calibration": coordinator.calibration,
