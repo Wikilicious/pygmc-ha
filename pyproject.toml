@@ -17,7 +17,7 @@ dev = [
     "serialx==1.11.0",
     "mypy==2.4.1",
     "pytest-cov==7.1.0",
-    "types-pyserial==3.5.0.20261104",
+    "types-pyserial==3.5.0.20261204",
     "ruff==0.17.6",
 ]
 

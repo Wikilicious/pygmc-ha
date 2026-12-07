@@ -2440,7 +2440,7 @@ dev = [
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.375" },
     { name = "ruff", specifier = "==0.17.6" },
     { name = "serialx", specifier = "==1.11.0" },
-    { name = "types-pyserial", specifier = "==3.5.0.20261104" },
+    { name = "types-pyserial", specifier = "==3.5.0.20261204" },
 ]
 
 [[package]]
@@ -3258,11 +3258,11 @@ wheels = [
 
 [[package]]
 name = "types-pyserial"
-version = "3.5.0.20261104"
+version = "3.5.0.20261204"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b7/12/a7f5c8e6529275da78de98283e407f4ad70612189c8b2c50076595824bde/types_pyserial-3.5.0.20261104.tar.gz", hash = "sha256:8276342a827facb25bd91976f2b2db576b74b3c32777464a5aa8ba6a7b91959f", size = 21336, upload-time = "2026-11-04T08:14:17.383Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/bf/51c21c6fa36bf4d6879d530701e067021ca2aa1ab3f16f52817245851bff/types_pyserial-3.5.0.20261204.tar.gz", hash = "sha256:24d24d39576a72a0a43daa02c5f005676ade76fb95e50082943f4e93c70441c8", size = 21459, upload-time = "2026-12-04T02:38:18.473Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/08/16c3bd0453593e058d5e2abedea51cd913db0d0ac9754476d26d58461a2a/types_pyserial-3.5.0.20261104-py3-none-any.whl", hash = "sha256:b31c0b53cd57784db8434fc623a019e4d69b8e88a87796f09fc885d59799b593", size = 25372, upload-time = "2026-11-04T08:14:16.167Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/a2/86cfbc0746ac25e8eb0253ef69105919abac960bddccb32a3497ea869b1e/types_pyserial-3.5.0.20261204-py3-none-any.whl", hash = "sha256:fe7daed5229a33853e4b412d7b19f65b9dcd9d009dd2d17af0a0950e057f8c32", size = 25459, upload-time = "2026-12-04T02:38:17.466Z" },
 ]
 
 [[package]]
