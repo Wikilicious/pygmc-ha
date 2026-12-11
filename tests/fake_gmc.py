@@ -35,7 +35,6 @@ class FakeGMC:
     float_format: str
     voltage_reply: bytes
     temperature_reply: bytes
-    cps: int
     serial_number: str = SERIAL_NUMBER
     baudrate: int = 115200
     cpm: int = 18
@@ -61,7 +60,6 @@ class FakeGMC:
             b"<GETSERIAL>>": lambda: bytes.fromhex(self.serial_number),
             b"<GETVER>>": self.version.encode,
             b"<GETCPM>>": lambda: self.cpm.to_bytes(self.cpm_width, "big"),
-            b"<GETCPS>>": lambda: self.cps.to_bytes(4, "big"),
             b"<GETCFG>>": self.config,
             b"<GETVOLT>>": lambda: self.voltage_reply,
             b"<GETTEMP>>": lambda: self.temperature_reply,
@@ -79,7 +77,6 @@ def gmc_320(**changes: Any) -> FakeGMC:
         float_format="<f",
         voltage_reply=bytes([42]),
         temperature_reply=bytes([21, 5, 0, 0xAA]),
-        cps=0,
     )
     return replace(counter, **changes)
 
@@ -93,7 +90,6 @@ def gmc_500_plus(**changes: Any) -> FakeGMC:
         float_format=">f",
         voltage_reply=b"4.8v\x00",
         temperature_reply=b"",
-        cps=1,
     )
     return replace(counter, **changes)
 

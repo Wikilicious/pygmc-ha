@@ -6,9 +6,6 @@
       },
       "dose_rate": {
         "default": "mdi:radioactive"
-      },
-      "cps": {
-        "default": "mdi:radioactive"
       }
     }
   }

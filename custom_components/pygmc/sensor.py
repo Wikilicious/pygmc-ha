@@ -47,13 +47,6 @@ SENSORS: Final = (
         suggested_display_precision=3,
     ),
     SensorEntityDescription(
-        key="cps",
-        translation_key="cps",
-        native_unit_of_measurement="CPS",
-        state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
-    ),
-    SensorEntityDescription(
         key="battery_voltage",
         translation_key="battery_voltage",
         device_class=SensorDeviceClass.VOLTAGE,

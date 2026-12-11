@@ -51,9 +51,6 @@
       "dose_rate": {
         "name": "Taxa de dose"
       },
-      "cps": {
-        "name": "Contagens por segundo"
-      },
       "battery_voltage": {
         "name": "Tensão da bateria"
       }

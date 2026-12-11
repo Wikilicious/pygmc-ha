@@ -36,11 +36,16 @@ PROBE_TIMEOUT: Final = 1.0
 
 # Not every protocol has these. key=sensor key, value=pygmc method.
 # RFC1201 (300, 320, SE) - battery_voltage, temperature
-# RFC1801 (500, 600)     - cps, battery_voltage
-# Spec404 (800)          - cps
+# RFC1801 (500, 600)     - battery_voltage
+# Spec404 (800)          - neither
 # No need to maintain a model list here, hasattr() on the pygmc device figures it out.
+# CPS (get_cps) is left out on purpose. We're hesitant to bring it back:
+# - CPS is only worth it when polled every second or so. That's a lot of serial
+#   traffic and recorder rows. At our 30 s poll it's a 1 s sample... CPM covers that.
+# - GMCs talk through a CH340 (1A86:7523), an ambiguous USB chip used in loads of
+#   non-GMC devices.
+# Ask the maintainer before adding it back.
 OPTIONAL_READINGS: Final = {
-    "cps": "get_cps",
     "battery_voltage": "get_voltage",
     "temperature": "get_temp",
 }

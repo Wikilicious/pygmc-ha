@@ -29,7 +29,6 @@ Each counter becomes one device with the sensors its model supports:
 |---|---|---|---|
 | Counts per minute | CPM | All | Yes |
 | Dose rate | μSv/h | All | Yes |
-| Counts per second | CPS | 500, 600, 800 series | No |
 | Battery voltage (diagnostic) | V | 300, 320, 500, 600 series, SE | Yes |
 | Temperature (diagnostic) | °C | 300, 320 series, SE | No |
 

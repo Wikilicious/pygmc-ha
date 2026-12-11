@@ -51,9 +51,6 @@
       "dose_rate": {
         "name": "Dose rate"
       },
-      "cps": {
-        "name": "Counts per second"
-      },
       "battery_voltage": {
         "name": "Battery voltage"
       }
