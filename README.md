@@ -38,14 +38,19 @@ Each counter becomes one device with the sensors its model supports:
 
 ## Installation
 
-### HACS
-
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wikilicious&repository=pygmc-ha&category=integration)
-
-1. In HACS, open the menu and select **Custom repositories**. Add `https://github.com/Wikilicious/pygmc-ha` with the type **Integration**.
-2. Search for **PyGMC Geiger Counters**, download it, and restart Home Assistant.
-
 Home Assistant 2025.2 or newer is required.
+
+[![Open your Home Assistant instance and open this repository in the Marketplace or HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wikilicious&repository=pygmc-ha&category=integration)
+
+### Marketplace (Home Assistant 2026.11 and newer)
+
+1. Go to **Settings** > **Marketplace** and search for **PyGMC Geiger Counter**. If it is not listed yet, select **Add from link** and enter `Wikilicious/pygmc-ha`.
+2. Open it and select **Install**.
+
+### HACS (Home Assistant 2025.2 to 2026.10)
+
+1. In HACS, search for **PyGMC Geiger Counter**. If it is not listed yet, open the menu, select **Custom repositories** and add `https://github.com/Wikilicious/pygmc-ha` with the type **Integration**.
+2. Download it and restart Home Assistant.
 
 ### Manual
 
@@ -55,8 +60,8 @@ Copy `custom_components/pygmc` from the [latest release](https://github.com/Wiki
 
 Plug the counter into the machine running Home Assistant and switch it on. Then:
 
-- **If PyGMC Geiger Counters appears under Discovered** in **Settings** > **Devices & services**, select **Add**, then **Submit**. PyGMC sends nothing to the port before you select Submit, since other devices, such as Arduino boards, can use the same USB chip as the counter.
-- **Otherwise**, go to **Settings** > **Devices & services** > **Add integration** > **PyGMC Geiger Counters**.
+- **If PyGMC Geiger Counter appears under Discovered** in **Settings** > **Devices & services**, select **Add**, then **Submit**. PyGMC sends nothing to the port before you select Submit, since other devices, such as Arduino boards, can use the same USB chip as the counter.
+- **Otherwise**, go to **Settings** > **Devices & services** > **Add integration** > **PyGMC Geiger Counter**.
 
 The only setting is the **Serial port**. Pick it from the list or type its path. Prefer a `/dev/serial/by-id/...` path over `/dev/ttyUSB0`, which can change when devices are plugged in a different order. PyGMC detects the model and baud rate on its own.
 
@@ -148,8 +153,8 @@ When reporting a problem, include:
 
 ## Removal
 
-1. Go to **Settings** > **Devices & services**, select **PyGMC Geiger Counters**, and on the entry's menu select **Delete**.
-2. If you installed with HACS, remove **PyGMC Geiger Counters** in HACS and restart Home Assistant.
+1. Go to **Settings** > **Devices & services**, select **PyGMC Geiger Counter**, and on the entry's menu select **Delete**.
+2. If you installed with the Marketplace or HACS, uninstall **PyGMC Geiger Counter** there and restart Home Assistant.
 
 ## Development
 
@@ -167,7 +172,7 @@ scripts/develop       # Home Assistant at http://localhost:8123 with PyGMC loade
 - **CI also tests the oldest supported Home Assistant release**, matching `homeassistant` in `hacs.json`.
 - **On WSL2**, attach the counter to Linux with [usbipd-win](https://github.com/dorssel/usbipd-win) to try it with `scripts/develop`.
 
-To release, publish a GitHub release with a tag like `v1.2.0`. A workflow sets that version in the manifest and attaches the `pygmc.zip` that HACS installs.
+To release, publish a GitHub release with a tag like `v1.2.0`. A workflow sets that version in the manifest and attaches the `pygmc.zip` that the Marketplace and HACS install.
 
 ## License
 

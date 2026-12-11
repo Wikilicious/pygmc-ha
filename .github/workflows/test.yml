@@ -52,8 +52,11 @@ jobs:
           # building the pinned versions from source.
           printf 'ciso8601==2.3.3\nlru-dict==1.4.1\n' > "$RUNNER_TEMP/overrides.txt"
           uv venv
+          # pygmc straight from manifest.json, a pin here was left behind on
+          # 0.14.2 when the manifest moved to 0.16.0.
           uv pip install --override "$RUNNER_TEMP/overrides.txt" \
-            "pytest-homeassistant-custom-component==0.13.210" "pygmc==0.14.2"
+            "pytest-homeassistant-custom-component==0.13.210" \
+            $(jq -r '.requirements[]' custom_components/pygmc/manifest.json)
           # The test harness leaves out requirements of the usb integration.
           uv pip install $(.venv/bin/python -c 'import homeassistant, json, pathlib; print(" ".join(json.loads((pathlib.Path(homeassistant.__file__).parent / "components/usb/manifest.json").read_text())["requirements"]))')
       # Snapshots are compared against the latest release only: older test

@@ -24,7 +24,7 @@ jobs:
       - name: Zip the integration
         working-directory: custom_components/pygmc
         run: zip -r "$RUNNER_TEMP/pygmc.zip" . -x '__pycache__/*'
-      # HACS installs this asset, see zip_release in hacs.json.
+      # The Marketplace and HACS install this asset, see zip_release in hacs.json.
       - name: Upload the zip to the release
         env:
           GH_TOKEN: ${{ github.token }}
