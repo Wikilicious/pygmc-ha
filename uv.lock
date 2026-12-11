@@ -2402,14 +2402,14 @@ wheels = [
 
 [[package]]
 name = "pygmc"
-version = "0.14.2"
+version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyserial" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7f/02/a77eff51a9b67395897bbf237df089056d647c6327e08e68065dd106b646/pygmc-0.14.2.tar.gz", hash = "sha256:502a86cac43ea4d2247eb0fe1b54773c99232eb473b9d5f918cbffd012821fe5", size = 40262, upload-time = "2026-06-05T01:03:55.075Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/e1/4493c140420e8105f7f8c15ef3cc55ddacdc9138d7ff065384dcbaa02dc9/pygmc-0.16.0.tar.gz", hash = "sha256:a8b6aad15df270e1103e4547eacb498fea10fc1e6c516dd19ffd0dc60f042fe6", size = 41624, upload-time = "2026-12-09T22:01:25.711Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d0/4e/a8d5d4c087a23b678aac6db2165ebd57ece60ca3f5763bfaa1f45831b0ed/pygmc-0.14.2-py3-none-any.whl", hash = "sha256:40d402d2cd6c4fb02139c91efe65a8c3a2667f28ad65657675285626166f315d", size = 43041, upload-time = "2026-06-05T01:03:53.911Z" },
+    { url = "https://files.pythonhosted.org/packages/05/b3/aa81fdbcaef5d88d0729dcba63e7bf3029221c1936f311deb20e6a7bd4ed/pygmc-0.16.0-py3-none-any.whl", hash = "sha256:af04531e0b52070cead085e6676e5b9bb1e8876909ebf2c2181101e80c824a21", size = 43871, upload-time = "2026-12-09T22:01:24.608Z" },
 ]
 
 [[package]]
@@ -2435,7 +2435,7 @@ dev = [
 dev = [
     { name = "aiousbwatcher", specifier = "==1.1.2" },
     { name = "mypy", specifier = "==2.4.1" },
-    { name = "pygmc", specifier = "==0.14.2" },
+    { name = "pygmc", specifier = "==0.16.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.375" },
     { name = "ruff", specifier = "==0.17.6" },
