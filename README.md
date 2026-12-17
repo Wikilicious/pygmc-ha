@@ -4,7 +4,7 @@
 [![Validate](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml)
 [![Test](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml)
 
-PyGMC brings your Geiger counter into Home Assistant. Plug the counter in over USB and PyGMC reads counts per minute and the dose rate every minute, entirely locally. PyGMC is built on the [pygmc](https://github.com/Wikilicious/pygmc) library, from the same author.
+PyGMC brings your Geiger counter into Home Assistant. Plug the counter in over USB and PyGMC reads counts per minute and the dose rate, entirely locally. PyGMC is built on the [pygmc](https://github.com/Wikilicious/pygmc) library, from the same author.
 
 ## Supported devices
 
@@ -32,7 +32,7 @@ Each counter becomes one device with the sensors its model supports:
 | Battery voltage (diagnostic) | V | 300, 320, 500, 600 series, SE | Yes |
 | Temperature (diagnostic) | °C | 300, 320 series, SE | No |
 
-- **Dose rate** is calculated from counts per minute with the calibration points stored in your counter, so it matches the counter's display.
+- **Dose rate** is calculated from counts per minute with the calibration points stored in your counter.
 - **Temperature** is disabled by default because the sensor needs a few readings to settle.
 - **Disabled sensors** can be enabled from the entity settings.
 
@@ -135,7 +135,7 @@ Other ideas:
 
 ## Troubleshooting
 
-When the counter cannot be read, its sensors become unavailable and the entry shows why. Problems you need to fix also appear under **Settings** > **Repairs**.
+When the counter cannot be read, its sensors become unavailable and the log says why. Problems you need to fix also appear under **Settings** > **Repairs**.
 
 | Message | What to do |
 |---|---|
