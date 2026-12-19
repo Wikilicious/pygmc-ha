@@ -35,3 +35,7 @@ UI strings live in `custom_components/pygmc/translations/`. `en.json` is the sou
 - **hu** is Hungarian, in the formal address Home Assistant uses: Válassza, Ellenőrizze.
   Write `a(z) {port}` before a placeholder, and attach suffixes straight to names, as
   in Home Assistantot. Submit is **Mehet**, Reconfigure is **Újrakonfigurálás**.
+- **de** is German. The maintainer doesn't know German and trusts the AI translation
+  fully: nobody reviews it, so keep it in step with `en.json` like the others. Use the
+  informal du, as Home Assistant does: Wähle, Überprüfe. Submit is **OK**, Reconfigure
+  is **Neu konfigurieren**.
