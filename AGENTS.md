@@ -47,3 +47,6 @@ UI strings live in `custom_components/pygmc/translations/`. `en.json` is the sou
   reviews it. Use the formal vous, as Home Assistant does: Sélectionnez, Vérifiez. Put a
   non-breaking space before `:` and inside « ». Submit is **Valider**, Reconfigure is
   **Reconfigurer**.
+- **it** is Italian, an AI translation that nobody has reviewed. Use the informal tu, as
+  Home Assistant does: Seleziona, Controlla. Submit is **Invia**, Reconfigure is
+  **Riconfigura**.
