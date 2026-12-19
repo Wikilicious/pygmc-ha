@@ -6,21 +6,32 @@ Rules for every coding agent working in this repository. CLAUDE.md imports this 
 
 UI strings live in `custom_components/pygmc/translations/`. `en.json` is the source.
 
-- **en, pt-BR and pt change together.** Translate every new, changed or removed key in
-  `en.json` into `pt-BR.json` and `pt.json` in the same change, without being asked.
-  The three files always have the same keys.
-- **Every other language needs a pull request.** Don't create or edit any other
-  translation file. Translators submit those through a PR.
-- **pt-BR and pt are separate translations.**
+- **Every translation changes with en.json.** Translate every new, changed or removed
+  key in `en.json` into every other file in that folder, in the same change, without
+  being asked. All files always have the same keys. A language added later joins this
+  rule as soon as its file is in the folder.
+- **Add a language only when asked.** The owner asks for it, or a translator submits it
+  through a PR. Add a line for it under Language notes below.
+- **Bold UI names match Home Assistant.**
+  - A button named in bold must use the label Home Assistant shows in that language,
+    for example **Enviar** (pt-BR) or **Mehet** (hu) for Submit.
+  - The frontend's strings are in
+    `.venv/lib/python3.*/site-packages/hass_frontend/static/translations/`, named
+    `<lang>-<hash>.json`. Settings panel labels such as Reconfigure are in its
+    `config/` subfolder. A `<lang>-*` glob also matches regional variants: `pt-*`
+    matches pt-BR, `en-*` matches en-GB.
+- **Use Home Assistant's terms and tone.** Core's own translations, in
+  `.venv/lib/python3.*/site-packages/homeassistant/components/*/translations/<lang>.json`,
+  show how terms such as "serial port" or "config entry" are usually translated.
+- **Keep these unchanged:** `{placeholders}`, Markdown, code spans, paths such as
+  `/dev/serial/by-id/`, units, and names such as PyGMC and Home Assistant.
+
+### Language notes
+
+- **pt-BR and pt are separate translations.** Never copy one file into the other.
   - `pt-BR` is Brazilian Portuguese: usuário, porta serial, Excluir.
   - `pt` is European Portuguese with the post-1990 spelling: utilizador, porta série,
     Eliminar, deteta.
-  - Never copy one file into the other.
-- **Bold UI names match Home Assistant.**
-  - A button named in bold must use the label Home Assistant shows in that language,
-    for example **Enviar** for Submit and **Reconfigurar** for Reconfigure.
-  - The frontend's strings are in
-    `.venv/lib/python3.*/site-packages/hass_frontend/static/translations/`, named
-    `<lang>-<hash>.json`. Note that `pt-*` also matches the pt-BR files.
-- **Keep these unchanged:** `{placeholders}`, Markdown, code spans, paths such as
-  `/dev/serial/by-id/`, units, and names such as PyGMC and Home Assistant.
+- **hu** is Hungarian, in the formal address Home Assistant uses: Válassza, Ellenőrizze.
+  Write `a(z) {port}` before a placeholder, and attach suffixes straight to names, as
+  in Home Assistantot. Submit is **Mehet**, Reconfigure is **Újrakonfigurálás**.

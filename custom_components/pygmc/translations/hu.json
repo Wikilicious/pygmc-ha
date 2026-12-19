@@ -1,0 +1,89 @@
+{
+  "config": {
+    "flow_title": "{port}",
+    "step": {
+      "user": {
+        "description": "Válassza ki azt a soros portot, amelyhez a Geiger-számláló csatlakozik, vagy írja be az elérési útját. A PyGMC magától felismeri a típust és az átviteli sebességet.",
+        "data": {
+          "port": "Soros port"
+        },
+        "data_description": {
+          "port": "Lehetőleg /dev/serial/by-id/ kezdetű elérési utat válasszon. Ez nem változik meg, ha az eszközöket más sorrendben dugja be, a /dev/ttyUSB0 viszont igen."
+        }
+      },
+      "usb_confirm": {
+        "title": "A PyGMC Geiger-számlálót talált",
+        "description": "Nyomja meg a **Mehet** gombot a(z) {port} porton lévő számlálóhoz való csatlakozáshoz. A PyGMC kiolvassa a típusát és a sorozatszámát, felismeri az átviteli sebességet, és létrehozza a percenkénti beütésszám, a dózisteljesítmény, valamint a típus által támogatott minden egyéb mérés érzékelőit.\n\n*Más, ugyanilyen USB-chippel szerelt eszközök, például Arduino és ESP fejlesztőpanelek, szintén megjelenhetnek itt. A PyGMC semmit sem küld a portra, amíg meg nem nyomja a Mehet gombot.*"
+      },
+      "reconfigure": {
+        "description": "Válassza ki azt a soros portot, amelyhez a számláló most csatlakozik.",
+        "data": {
+          "port": "Soros port"
+        },
+        "data_description": {
+          "port": "Lehetőleg /dev/serial/by-id/ kezdetű elérési utat válasszon. Ez nem változik meg, ha az eszközöket más sorrendben dugja be, a /dev/ttyUSB0 viszont igen."
+        }
+      }
+    },
+    "error": {
+      "port_not_found": "A(z) {port} nem létezik. Ellenőrizze, hogy a számláló csatlakoztatva van-e.",
+      "permission_denied": "A Home Assistantnak nincs jogosultsága megnyitni a(z) {port} portot. Tekintse meg a dokumentáció hibaelhárítási részét.",
+      "port_in_use": "Egy másik PyGMC-bejegyzés már használja a(z) {port} portot. Válasszon másik portot, vagy előbb konfigurálja újra vagy törölje azt a bejegyzést.",
+      "no_response": "A PyGMC nem kapott választ a(z) {port} portról. Ellenőrizze, hogy a számláló be van-e kapcsolva, és hogy más program nem használja-e a portot.",
+      "communication_error": "Nem sikerült kommunikálni a(z) {port} porton lévő számlálóval: {error}",
+      "unsupported_model": "A számláló a következő verziót jelzi: \"{version}\". Ezt a PyGMC még nem támogatja.",
+      "unknown": "Váratlan hiba történt. A részletekért nézze meg a naplót."
+    },
+    "abort": {
+      "already_configured": "Ez a számláló már konfigurálva van.",
+      "already_in_progress": "Ennek a számlálónak a beállítása már folyamatban van.",
+      "not_gmc_device": "A PyGMC nem kapott választ a(z) {port} portról. Ha ez az Ön számlálója, kapcsolja be, és adja hozzá újra a PyGMC integrációt. Ha nem, a port egy másik eszközhöz tartozik.",
+      "unsupported_model": "A számláló a következő verziót jelzi: \"{version}\". Ezt a PyGMC még nem támogatja.",
+      "reconfigure_successful": "A számláló újrakonfigurálása sikeres volt.",
+      "wrong_device": "Ezen a porton egy másik számláló válaszolt. Csatlakoztassa azt a számlálót, amelyhez ez a bejegyzés tartozik, vagy adja hozzá a másik számlálót új eszközként."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpm": {
+        "name": "Percenkénti beütésszám"
+      },
+      "dose_rate": {
+        "name": "Dózisteljesítmény"
+      },
+      "battery_voltage": {
+        "name": "Akkumulátorfeszültség"
+      }
+    }
+  },
+  "exceptions": {
+    "port_not_found": {
+      "message": "A(z) {port} soros port nem létezik. Lehet, hogy a számláló nincs csatlakoztatva."
+    },
+    "permission_denied": {
+      "message": "A Home Assistantnak nincs jogosultsága megnyitni a(z) {port} soros portot."
+    },
+    "no_response": {
+      "message": "A(z) {port} porton lévő számláló nem válaszol. Lehet, hogy ki van kapcsolva."
+    },
+    "communication_error": {
+      "message": "Nem sikerült kommunikálni a(z) {port} porton lévő számlálóval: {error}"
+    },
+    "unsupported_model": {
+      "message": "A(z) {port} porton lévő számláló a következő verziót jelzi: \"{version}\". Ezt a PyGMC nem támogatja."
+    },
+    "device_mismatch": {
+      "message": "A(z) {port} porton egy másik számláló válaszol, amelynek a sorozatszáma {serial_number}."
+    }
+  },
+  "issues": {
+    "permission_denied": {
+      "title": "A Home Assistant nem tudja megnyitni a(z) {title} portját",
+      "description": "A(z) {title} számláló a(z) {port} portra van beállítva, de a Home Assistantnak nincs jogosultsága megnyitni.\n\nEz Home Assistant Core telepítéseken fordul elő, ha a Home Assistantot futtató felhasználó nem tagja a soros portok tulajdonos csoportjának, ami általában a `dialout`. Adja hozzá a felhasználót a csoporthoz, például a `sudo usermod -aG dialout homeassistant` paranccsal, majd indítsa újra a Home Assistantot.\n\nEz a probléma magától megszűnik, amint a számláló olvashatóvá válik."
+    },
+    "device_mismatch": {
+      "title": "Rossz számláló a(z) {title} portján",
+      "description": "A(z) {port} porton válaszoló számláló sorozatszáma {serial_number}, de a(z) {title} nem ezzel a számlálóval lett beállítva.\n\nEz akkor fordul elő, ha a számlálókat felcserélik, vagy ha több azonos típusú adapter ugyanazt a /dev/serial/by-id/ elérési utat kapja. Csatlakoztassa a megfelelő számlálót, vagy a(z) {title} **Újrakonfigurálás** menüpontjával válassza ki az új portját. Ha a másik számlálót is használni szeretné, adja hozzá új eszközként.\n\nEz a probléma magától megszűnik, amint a megfelelő számláló válaszol."
+    }
+  }
+}
