@@ -1,0 +1,89 @@
+{
+  "config": {
+    "flow_title": "{port}",
+    "step": {
+      "user": {
+        "description": "Wähle die serielle Schnittstelle, an die dein Geigerzähler angeschlossen ist, oder gib ihren Pfad ein. PyGMC erkennt Modell und Baudrate selbst.",
+        "data": {
+          "port": "Serielle Schnittstelle"
+        },
+        "data_description": {
+          "port": "Verwende am besten einen Pfad unter /dev/serial/by-id/. Anders als /dev/ttyUSB0 ändert er sich nicht, wenn Geräte in anderer Reihenfolge angesteckt werden."
+        }
+      },
+      "usb_confirm": {
+        "title": "PyGMC hat einen Geigerzähler gefunden",
+        "description": "Wähle **OK**, um dich mit dem Zähler an {port} zu verbinden. PyGMC liest Modell und Seriennummer aus, erkennt die Baudrate und legt Sensoren für Impulse pro Minute, Dosisleistung und alles Weitere an, was das Modell unterstützt.\n\n*Andere Geräte mit demselben USB-Chip, etwa Arduino- und ESP-Boards, können hier ebenfalls erscheinen. PyGMC sendet nichts an die Schnittstelle, bevor du OK wählst.*"
+      },
+      "reconfigure": {
+        "description": "Wähle die serielle Schnittstelle, an die der Zähler jetzt angeschlossen ist.",
+        "data": {
+          "port": "Serielle Schnittstelle"
+        },
+        "data_description": {
+          "port": "Verwende am besten einen Pfad unter /dev/serial/by-id/. Anders als /dev/ttyUSB0 ändert er sich nicht, wenn Geräte in anderer Reihenfolge angesteckt werden."
+        }
+      }
+    },
+    "error": {
+      "port_not_found": "{port} existiert nicht. Überprüfe, ob der Zähler angeschlossen ist.",
+      "permission_denied": "Home Assistant darf {port} nicht öffnen. Siehe den Abschnitt zur Fehlerbehebung in der Dokumentation.",
+      "port_in_use": "Ein anderer PyGMC-Eintrag verwendet {port} bereits. Wähle eine andere Schnittstelle oder konfiguriere bzw. lösche zuerst diesen Eintrag.",
+      "no_response": "PyGMC hat von {port} keine Antwort erhalten. Überprüfe, ob der Zähler eingeschaltet ist und kein anderes Programm die Schnittstelle verwendet.",
+      "communication_error": "Die Kommunikation mit dem Zähler an {port} ist fehlgeschlagen: {error}",
+      "unsupported_model": "Der Zähler meldet die Version \"{version}\", die PyGMC noch nicht unterstützt.",
+      "unknown": "Unerwarteter Fehler. Details findest du in den Protokollen."
+    },
+    "abort": {
+      "already_configured": "Dieser Zähler ist bereits konfiguriert.",
+      "already_in_progress": "Die Einrichtung dieses Zählers läuft bereits.",
+      "not_gmc_device": "PyGMC hat von {port} keine Antwort erhalten. Wenn das dein Zähler ist, schalte ihn ein und füge PyGMC erneut hinzu. Andernfalls gehört die Schnittstelle zu anderer Hardware.",
+      "unsupported_model": "Der Zähler meldet die Version \"{version}\", die PyGMC noch nicht unterstützt.",
+      "reconfigure_successful": "Der Zähler wurde neu konfiguriert.",
+      "wrong_device": "An dieser Schnittstelle hat ein anderer Zähler geantwortet. Schließe den Zähler an, zu dem dieser Eintrag gehört, oder füge den anderen Zähler als neues Gerät hinzu."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpm": {
+        "name": "Impulse pro Minute"
+      },
+      "dose_rate": {
+        "name": "Dosisleistung"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      }
+    }
+  },
+  "exceptions": {
+    "port_not_found": {
+      "message": "Die serielle Schnittstelle {port} existiert nicht. Der Zähler ist eventuell nicht angeschlossen."
+    },
+    "permission_denied": {
+      "message": "Home Assistant darf die serielle Schnittstelle {port} nicht öffnen."
+    },
+    "no_response": {
+      "message": "Der Zähler an {port} antwortet nicht. Er ist eventuell ausgeschaltet."
+    },
+    "communication_error": {
+      "message": "Die Kommunikation mit dem Zähler an {port} ist fehlgeschlagen: {error}"
+    },
+    "unsupported_model": {
+      "message": "Der Zähler an {port} meldet die Version \"{version}\", die PyGMC nicht unterstützt."
+    },
+    "device_mismatch": {
+      "message": "An {port} antwortet ein anderer Zähler mit der Seriennummer {serial_number}."
+    }
+  },
+  "issues": {
+    "permission_denied": {
+      "title": "Home Assistant kann die Schnittstelle von {title} nicht öffnen",
+      "description": "Der Zähler {title} ist an {port} konfiguriert, aber Home Assistant darf die Schnittstelle nicht öffnen.\n\nDas passiert bei Installationen von Home Assistant Core, wenn der Benutzer, unter dem Home Assistant läuft, nicht in der Gruppe ist, der die seriellen Schnittstellen gehören, meist `dialout`. Füge ihn hinzu, zum Beispiel mit `sudo usermod -aG dialout homeassistant`, und starte Home Assistant dann neu.\n\nDieses Problem löst sich von selbst, sobald der Zähler gelesen werden kann."
+    },
+    "device_mismatch": {
+      "title": "Falscher Zähler an der Schnittstelle von {title}",
+      "description": "Der Zähler, der an {port} antwortet, hat die Seriennummer {serial_number}. Das ist nicht der Zähler, mit dem {title} eingerichtet wurde.\n\nDas passiert, wenn Zähler vertauscht werden oder sich mehrere gleichartige Adapter denselben Pfad unter /dev/serial/by-id/ teilen. Schließe den richtigen Zähler an oder wähle bei {title} **Neu konfigurieren**, um die neue Schnittstelle auszuwählen. Um den anderen Zähler ebenfalls zu nutzen, füge ihn als neues Gerät hinzu.\n\nDieses Problem löst sich von selbst, sobald der richtige Zähler antwortet."
+    }
+  }
+}
