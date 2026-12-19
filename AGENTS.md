@@ -39,3 +39,7 @@ UI strings live in `custom_components/pygmc/translations/`. `en.json` is the sou
   fully: nobody reviews it, so keep it in step with `en.json` like the others. Use the
   informal du, as Home Assistant does: Wähle, Überprüfe. Submit is **OK**, Reconfigure
   is **Neu konfigurieren**.
+- **uk** is Ukrainian, an AI translation. The maintainer doesn't know Ukrainian and
+  nobody reviews it. Use the formal ви, as Home Assistant does: Виберіть, Перевірте.
+  Write `порт {port}` so only the noun is declined, never the placeholder. Submit is
+  **Надіслати**, Reconfigure is **Переналаштувати**.
