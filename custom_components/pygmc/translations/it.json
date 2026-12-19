@@ -1,0 +1,89 @@
+{
+  "config": {
+    "flow_title": "{port}",
+    "step": {
+      "user": {
+        "description": "Seleziona la porta seriale a cui è collegato il tuo contatore Geiger, oppure scrivine il percorso. PyGMC rileva da solo il modello e la velocità in baud.",
+        "data": {
+          "port": "Porta seriale"
+        },
+        "data_description": {
+          "port": "Preferisci un percorso /dev/serial/by-id/. A differenza di /dev/ttyUSB0, non cambia quando i dispositivi vengono collegati in un ordine diverso."
+        }
+      },
+      "usb_confirm": {
+        "title": "PyGMC ha trovato un contatore Geiger",
+        "description": "Seleziona **Invia** per connetterti al contatore su {port}. PyGMC legge il modello e il numero di serie, rileva la velocità in baud e aggiunge i sensori per i conteggi al minuto, il rateo di dose e qualsiasi altra cosa supportata dal modello.\n\n*Qui possono comparire anche altri dispositivi con lo stesso chip USB, come le schede Arduino ed ESP. PyGMC non invia nulla alla porta finché non selezioni Invia.*"
+      },
+      "reconfigure": {
+        "description": "Seleziona la porta seriale a cui è collegato ora il contatore.",
+        "data": {
+          "port": "Porta seriale"
+        },
+        "data_description": {
+          "port": "Preferisci un percorso /dev/serial/by-id/. A differenza di /dev/ttyUSB0, non cambia quando i dispositivi vengono collegati in un ordine diverso."
+        }
+      }
+    },
+    "error": {
+      "port_not_found": "{port} non esiste. Controlla che il contatore sia collegato.",
+      "permission_denied": "Home Assistant non ha il permesso di aprire {port}. Consulta la sezione sulla risoluzione dei problemi nella documentazione.",
+      "port_in_use": "Un'altra voce di PyGMC usa già {port}. Seleziona una porta diversa, oppure prima riconfigura o elimina quella voce.",
+      "no_response": "PyGMC non ha ricevuto risposta da {port}. Controlla che il contatore sia acceso e che nessun altro programma stia usando la porta.",
+      "communication_error": "Comunicazione con il contatore su {port} non riuscita: {error}",
+      "unsupported_model": "Il contatore riporta la versione \"{version}\", che PyGMC non supporta ancora.",
+      "unknown": "Errore imprevisto. Controlla i registri per i dettagli."
+    },
+    "abort": {
+      "already_configured": "Questo contatore è già configurato.",
+      "already_in_progress": "La configurazione di questo contatore è già in corso.",
+      "not_gmc_device": "PyGMC non ha ricevuto risposta da {port}. Se è il tuo contatore, accendilo e aggiungi di nuovo PyGMC. Altrimenti, la porta appartiene ad altro hardware.",
+      "unsupported_model": "Il contatore riporta la versione \"{version}\", che PyGMC non supporta ancora.",
+      "reconfigure_successful": "Il contatore è stato riconfigurato.",
+      "wrong_device": "Su quella porta ha risposto un altro contatore. Collega il contatore a cui appartiene questa voce, oppure aggiungi l'altro contatore come nuovo dispositivo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpm": {
+        "name": "Conteggi al minuto"
+      },
+      "dose_rate": {
+        "name": "Rateo di dose"
+      },
+      "battery_voltage": {
+        "name": "Tensione della batteria"
+      }
+    }
+  },
+  "exceptions": {
+    "port_not_found": {
+      "message": "La porta seriale {port} non esiste. Il contatore potrebbe essere scollegato."
+    },
+    "permission_denied": {
+      "message": "Home Assistant non ha il permesso di aprire la porta seriale {port}."
+    },
+    "no_response": {
+      "message": "Il contatore su {port} non risponde. Potrebbe essere spento."
+    },
+    "communication_error": {
+      "message": "Comunicazione con il contatore su {port} non riuscita: {error}"
+    },
+    "unsupported_model": {
+      "message": "Il contatore su {port} riporta la versione \"{version}\", che PyGMC non supporta."
+    },
+    "device_mismatch": {
+      "message": "Su {port} risponde un altro contatore, con numero di serie {serial_number}."
+    }
+  },
+  "issues": {
+    "permission_denied": {
+      "title": "Home Assistant non riesce ad aprire la porta di {title}",
+      "description": "Il contatore {title} è configurato su {port}, ma Home Assistant non ha il permesso di aprire la porta.\n\nSuccede nelle installazioni di Home Assistant Core quando l'utente che esegue Home Assistant non fa parte del gruppo proprietario delle porte seriali, di solito `dialout`. Aggiungilo, ad esempio con `sudo usermod -aG dialout homeassistant`, poi riavvia Home Assistant.\n\nQuesto problema si risolve da solo appena il contatore può essere letto."
+    },
+    "device_mismatch": {
+      "title": "Contatore sbagliato sulla porta di {title}",
+      "description": "Il contatore che risponde su {port} ha il numero di serie {serial_number}. Non è il contatore con cui è stato configurato {title}.\n\nSuccede quando i contatori vengono scambiati, o quando più adattatori dello stesso tipo condividono lo stesso percorso /dev/serial/by-id/. Collega il contatore giusto, oppure usa **Riconfigura** su {title} per selezionare la sua nuova porta. Per usare anche l'altro contatore, aggiungilo come nuovo dispositivo.\n\nQuesto problema si risolve da solo appena risponde il contatore giusto."
+    }
+  }
+}
