@@ -2426,7 +2426,6 @@ dev = [
     { name = "pytest-homeassistant-custom-component" },
     { name = "ruff" },
     { name = "serialx" },
-    { name = "types-pyserial" },
 ]
 
 [package.metadata]
@@ -2440,7 +2439,6 @@ dev = [
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.375" },
     { name = "ruff", specifier = "==0.17.6" },
     { name = "serialx", specifier = "==1.11.0" },
-    { name = "types-pyserial", specifier = "==3.5.0.20261204" },
 ]
 
 [[package]]
@@ -3254,15 +3252,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
-]
-
-[[package]]
-name = "types-pyserial"
-version = "3.5.0.20261204"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a8/bf/51c21c6fa36bf4d6879d530701e067021ca2aa1ab3f16f52817245851bff/types_pyserial-3.5.0.20261204.tar.gz", hash = "sha256:24d24d39576a72a0a43daa02c5f005676ade76fb95e50082943f4e93c70441c8", size = 21459, upload-time = "2026-12-04T02:38:18.473Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/cf/a2/86cfbc0746ac25e8eb0253ef69105919abac960bddccb32a3497ea869b1e/types_pyserial-3.5.0.20261204-py3-none-any.whl", hash = "sha256:fe7daed5229a33853e4b412d7b19f65b9dcd9d009dd2d17af0a0950e057f8c32", size = 25459, upload-time = "2026-12-04T02:38:17.466Z" },
 ]
 
 [[package]]

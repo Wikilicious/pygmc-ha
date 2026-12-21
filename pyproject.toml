@@ -17,7 +17,6 @@ dev = [
     "serialx==1.11.0",
     "mypy==2.4.1",
     "pytest-cov==7.1.0",
-    "types-pyserial==3.5.0.20261204",
     "ruff==0.17.6",
 ]
 
@@ -36,7 +35,7 @@ addopts = "-p syrupy --cov=custom_components.pygmc --cov-report=term-missing --c
 branch = true
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-self", "truthy-iterable"]
@@ -49,8 +48,8 @@ module = ["pygmc", "pygmc.*"]
 ignore_missing_imports = true
 
 [tool.ruff]
-# The oldest Home Assistant release supported runs Python 3.13.
-target-version = "py313"
+# The oldest Home Assistant release supported runs Python 3.14.
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [

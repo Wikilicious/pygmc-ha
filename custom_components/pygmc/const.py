@@ -13,10 +13,4 @@ CONF_BAUDRATE: Final = "baudrate"
 # the interval, not the user. Want it faster? An automation, see README > Data updates.
 SCAN_INTERVAL: Final = timedelta(seconds=30)
 
-# CH340 USB-to-serial chip inside GMC counters - same defaults pygmc uses in
-# get_gmc_usb_devices(). It's a generic chip... plenty of other hardware uses it.
-# A vid/pid match alone never proves a GMC is plugged in.
-GMC_USB_VID: Final = 0x1A86
-GMC_USB_PID: Final = 0x7523
-
 TROUBLESHOOTING_URL: Final = "https://github.com/Wikilicious/pygmc-ha#troubleshooting"

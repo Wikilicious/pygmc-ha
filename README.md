@@ -38,7 +38,7 @@ Each counter becomes one device with the sensors its model supports:
 
 ## Installation
 
-Home Assistant 2025.2 or newer is required.
+Home Assistant 2026.5 or newer is required.
 
 [![Open your Home Assistant instance and open this repository in the Marketplace or HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wikilicious&repository=pygmc-ha&category=integration)
 
@@ -47,7 +47,7 @@ Home Assistant 2025.2 or newer is required.
 1. Go to **Settings** > **Marketplace** and search for **PyGMC Geiger Counter**. If it is not listed yet, select **Add from link** and enter `Wikilicious/pygmc-ha`.
 2. Open it and select **Install**.
 
-### HACS (Home Assistant 2025.2 to 2026.10)
+### HACS (Home Assistant 2026.5 to 2026.10)
 
 1. In HACS, search for **PyGMC Geiger Counter**. If it is not listed yet, open the menu, select **Custom repositories** and add `https://github.com/Wikilicious/pygmc-ha` with the type **Integration**.
 2. Download it and restart Home Assistant.
@@ -63,7 +63,7 @@ Plug the counter into the machine running Home Assistant and switch it on. Then:
 - **If PyGMC Geiger Counter appears under Discovered** in **Settings** > **Devices & services**, select **Add**, then **Submit**. PyGMC sends nothing to the port before you select Submit, since other devices, such as Arduino boards, can use the same USB chip as the counter.
 - **Otherwise**, go to **Settings** > **Devices & services** > **Add integration** > **PyGMC Geiger Counter**.
 
-The only setting is the **Serial port**. Pick it from the list or type its path. Prefer a `/dev/serial/by-id/...` path over `/dev/ttyUSB0`, which can change when devices are plugged in a different order. PyGMC detects the model and baud rate on its own.
+The only setting is the **Serial port**. Ports with the counter's USB chip are listed first, under **Recommended for PyGMC Geiger Counter**. To type a path instead, select **Enter manually**, and prefer a `/dev/serial/by-id/...` path over `/dev/ttyUSB0`, which can change when devices are plugged in a different order. PyGMC detects the model and baud rate on its own.
 
 To move the counter to another port later, select **Reconfigure** on its entry. If PyGMC finds a configured counter on a new port during setup or discovery, it updates that counter's entry instead of adding a duplicate.
 
