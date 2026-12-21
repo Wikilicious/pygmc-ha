@@ -2,7 +2,7 @@
 # custom_components/pygmc; its runtime requirements live in manifest.json.
 [project]
 name = "pygmc-ha"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.14.2"
 
 [dependency-groups]
