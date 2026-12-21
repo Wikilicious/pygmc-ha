@@ -15,7 +15,7 @@ dev = [
     # homeassistant/components/usb/manifest.json of the pinned release.
     "aiousbwatcher==1.1.2",
     "serialx==1.11.0",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.7",
 ]
