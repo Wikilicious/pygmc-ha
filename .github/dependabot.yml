@@ -9,3 +9,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Pinned to homeassistant/components/usb/manifest.json of the release the
+      # harness pins, see pyproject.toml. Bumped by hand along with the harness.
+      - dependency-name: serialx
+      - dependency-name: aiousbwatcher
