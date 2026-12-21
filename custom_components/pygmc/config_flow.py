@@ -5,59 +5,26 @@ from __future__ import annotations
 import os
 from typing import Any, override
 
-from serial.tools import list_ports
 import voluptuous as vol
 
 from homeassistant.components import usb
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_PORT
-from homeassistant.helpers.selector import (
-    SelectOptionDict,
-    SelectSelector,
-    SelectSelectorConfig,
-    SelectSelectorMode,
-)
+from homeassistant.helpers.selector import SerialPortSelector
 from homeassistant.helpers.service_info.usb import UsbServiceInfo
 
-from .const import CONF_BAUDRATE, DOMAIN, GMC_USB_PID, GMC_USB_VID, LOGGER
+from .const import CONF_BAUDRATE, DOMAIN, LOGGER
 from .gmc import GMCError, GMCIdentity, NoResponseError, UnsupportedModelError, probe
 
-
-def _hex_id(value: int | None) -> str | None:
-    # 6790 --> '1A86'
-    return None if value is None else f"{value:04X}"
-
-
-def _list_ports(in_use: set[str]) -> list[SelectOptionDict]:
-    """
-    List serial ports not already used by an entry.
-
-    Likely GMC counters (CH340 vid/pid) first, then everything else.
-    Not filtering out the rest... a GMC behind some other adapter should still work.
-    """
-    # realpath - /dev/serial/by-id/... and /dev/ttyUSB0 can be the same port
-    in_use_devices = {os.path.realpath(port) for port in in_use}
-    options: list[SelectOptionDict] = []
-    for port in sorted(
-        list_ports.comports(),
-        key=lambda p: ((p.vid, p.pid) != (GMC_USB_VID, GMC_USB_PID), p.device),
-    ):
-        if os.path.realpath(port.device) in in_use_devices:
-            continue
-        path = usb.get_serial_by_id(port.device)
-        label = usb.human_readable_device_name(
-            path,
-            port.serial_number,
-            port.manufacturer,
-            port.description,
-            _hex_id(port.vid),
-            _hex_id(port.pid),
-        )
-        options.append(SelectOptionDict(value=path, label=label))
-    return options
+# HA's own port picker: ports matching the manifest's usb matcher are listed first,
+# under "Recommended for ...", and nothing is picked for the user. With a plain
+# dropdown the frontend fills in the first port... right after a Marketplace install
+# that was a Zooz Z-Wave stick, one Submit away from being probed with GMC commands.
+PORT_SCHEMA = vol.Schema({vol.Required(CONF_PORT): SerialPortSelector()})
 
 
 def _ports_match(port: str, others: set[str]) -> bool:
+    # realpath - /dev/serial/by-id/... and /dev/ttyUSB0 can be the same port
     return os.path.realpath(port) in {os.path.realpath(other) for other in others}
 
 
@@ -98,7 +65,7 @@ class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=await self._async_port_schema(user_input),
+            data_schema=self.add_suggested_values_to_schema(PORT_SCHEMA, user_input),
             errors=errors,
             description_placeholders=placeholders,
         )
@@ -201,8 +168,8 @@ class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=await self._async_port_schema(
-                user_input or {CONF_PORT: entry.data[CONF_PORT]}, entry.entry_id
+            data_schema=self.add_suggested_values_to_schema(
+                PORT_SCHEMA, user_input or {CONF_PORT: entry.data[CONF_PORT]}
             ),
             errors=errors,
             description_placeholders=placeholders,
@@ -241,26 +208,3 @@ class PyGMCConfigFlow(ConfigFlow, domain=DOMAIN):
             for entry in self._async_current_entries(include_ignore=False)
             if entry.entry_id != exclude_entry_id
         }
-
-    async def _async_port_schema(
-        self, suggested: dict[str, Any] | None, exclude_entry_id: str | None = None
-    ) -> vol.Schema:
-        ports = await self.hass.async_add_executor_job(
-            _list_ports, self._configured_ports(exclude_entry_id)
-        )
-        if suggested is None and ports:
-            # Pre-select the most likely GMC (sorted first by _list_ports)
-            suggested = {CONF_PORT: ports[0]["value"]}
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_PORT): SelectSelector(
-                    SelectSelectorConfig(
-                        options=ports,
-                        # Let the user type a path we didn't list
-                        custom_value=True,
-                        mode=SelectSelectorMode.DROPDOWN,
-                    )
-                )
-            }
-        )
-        return self.add_suggested_values_to_schema(schema, suggested)

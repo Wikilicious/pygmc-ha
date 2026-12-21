@@ -14,7 +14,6 @@ import struct
 from typing import Any, ClassVar
 
 import serial
-from serial.tools.list_ports_common import ListPortInfo
 
 SERIAL_NUMBER = "f488ec2b6b5c35"
 OTHER_SERIAL_NUMBER = "0123456789abcd"
@@ -168,21 +167,14 @@ class FakeBus:
     directory: Path
     counters: dict[str, FakeGMC] = field(default_factory=dict)
     connections: list[FakeSerial] = field(default_factory=list)
-    _usb_ids: dict[str, tuple[int, int]] = field(default_factory=dict)
 
-    def plug(
-        self,
-        counter: FakeGMC | None = None,
-        name: str = "ttyUSB0",
-        usb_id: tuple[int, int] = (0x1A86, 0x7523),
-    ) -> str:
+    def plug(self, counter: FakeGMC | None = None, name: str = "ttyUSB0") -> str:
         """Add a port with a counter, or with hardware that never answers."""
         path = self.directory / name
         path.touch()
         port = os.path.realpath(path)
         if counter is not None:
             self.counters[port] = counter
-        self._usb_ids[port] = usb_id
         return port
 
     def unplug(self, port: str) -> None:
@@ -196,17 +188,6 @@ class FakeBus:
     def allow_access(self, port: str) -> None:
         """Make a port readable again."""
         Path(port).chmod(0o660)
-
-    def comports(self, include_links: bool = False) -> list[ListPortInfo]:
-        """List present ports the way pyserial does."""
-        ports = []
-        for port, (vid, pid) in self._usb_ids.items():
-            if not os.path.exists(port):
-                continue
-            info = ListPortInfo(port, skip_link_detection=True)
-            info.vid, info.pid, info.description = vid, pid, "USB2.0-Serial"
-            ports.append(info)
-        return ports
 
     @property
     def open_connections(self) -> list[FakeSerial]:

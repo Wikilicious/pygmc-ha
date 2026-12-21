@@ -15,6 +15,7 @@ from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_USB, SOURCE_USER
 from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
+from homeassistant.helpers.selector import SerialPortSelector
 from homeassistant.helpers.service_info.usb import UsbServiceInfo
 
 from .fake_gmc import OTHER_SERIAL_NUMBER, SERIAL_NUMBER, FakeBus, FakeGMC, gmc_320
@@ -47,12 +48,12 @@ def usb_discovery(port: str) -> UsbServiceInfo:
     )
 
 
-def port_field(result: FlowResult) -> tuple[list[str], Any]:
-    """Return the offered ports and the suggested one."""
+def suggested_port(result: FlowResult) -> Any:
+    """Return the port a form fills in, after checking it is HA's port picker."""
     for key, selector in result["data_schema"].schema.items():
         if key == CONF_PORT:
-            options = [option["value"] for option in selector.config["options"]]
-            return options, (key.description or {}).get("suggested_value")
+            assert isinstance(selector, SerialPortSelector)
+            return (key.description or {}).get("suggested_value")
     raise AssertionError("No port field")
 
 
@@ -72,14 +73,13 @@ async def submit(hass: HomeAssistant, result: FlowResult, port: str) -> FlowResu
 
 async def test_user_flow(hass: HomeAssistant, bus: FakeBus, counter: FakeGMC) -> None:
     """Picking the counter's port creates an entry keyed by its serial number."""
-    other = bus.plug(name="ttyACM0", usb_id=(0x10C4, 0xEA60))
-    port = bus.plug(counter, name="ttyUSB0")
+    port = bus.plug(counter)
 
     result = await start_user_flow(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
-    # The port of the GMC's USB chip comes first and is preselected.
-    assert port_field(result) == ([port, other], port)
+    # Nothing picked for the user... the first port listed may be a Z-Wave stick.
+    assert suggested_port(result) is None
 
     result = await submit(hass, result, port)
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -87,13 +87,6 @@ async def test_user_flow(hass: HomeAssistant, bus: FakeBus, counter: FakeGMC) ->
     assert result["data"] == {CONF_PORT: port, CONF_BAUDRATE: 115200}
     assert result["result"].unique_id == SERIAL_NUMBER
     assert not bus.open_connections
-
-
-async def test_user_flow_no_ports(hass: HomeAssistant, bus: FakeBus) -> None:
-    """Without serial ports the form still opens, for typing a path."""
-    result = await start_user_flow(hass)
-    assert result["type"] is FlowResultType.FORM
-    assert port_field(result) == ([], None)
 
 
 @pytest.mark.parametrize("counter", [gmc_320(baudrate=57600)])
@@ -114,6 +107,7 @@ async def test_user_flow_port_not_found(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "port_not_found"}
     assert result["description_placeholders"] == {"port": missing}
+    assert suggested_port(result) == missing
 
     bus.plug(counter)
     result = await submit(hass, result, missing)
@@ -210,16 +204,6 @@ async def test_user_flow_follows_moved_counter(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.data == {CONF_PORT: port, CONF_BAUDRATE: 115200}
-
-
-async def test_user_flow_hides_configured_ports(
-    hass: HomeAssistant, bus: FakeBus, config_entry: MockConfigEntry, port: str
-) -> None:
-    """Ports of configured counters are not offered again."""
-    config_entry.add_to_hass(hass)
-    other = bus.plug(name="ttyUSB1")
-    result = await start_user_flow(hass)
-    assert port_field(result) == ([other], other)
 
 
 async def test_user_flow_port_in_use(
@@ -379,7 +363,7 @@ async def test_reconfigure(
     result = await config_entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reconfigure"
-    assert port_field(result) == ([old_port], old_port)
+    assert suggested_port(result) == old_port
 
     bus.unplug(old_port)
     new_port = bus.plug(counter, name="ttyUSB1")
@@ -412,7 +396,7 @@ async def test_reconfigure_errors(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "port_not_found"}
-    assert port_field(result) == ([port], missing)
+    assert suggested_port(result) == missing
 
     with patch("custom_components.pygmc.config_flow.probe", side_effect=RuntimeError):
         result = await submit(hass, result, port)

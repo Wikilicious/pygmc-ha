@@ -39,10 +39,7 @@ def bus(tmp_path: Path) -> Generator[FakeBus]:
     directory.mkdir()
     fake_bus = FakeBus(directory)
     FakeSerial.bus = fake_bus
-    with (
-        patch("serial.Serial", FakeSerial),
-        patch("serial.tools.list_ports.comports", side_effect=fake_bus.comports),
-    ):
+    with patch("serial.Serial", FakeSerial):
         yield fake_bus
 
 
