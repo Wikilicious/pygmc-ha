@@ -1,6 +1,6 @@
 # PyGMC for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![Validate](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/validate.yml)
 [![Test](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml/badge.svg)](https://github.com/Wikilicious/pygmc-ha/actions/workflows/test.yml)
 
@@ -44,12 +44,12 @@ Home Assistant 2026.5 or newer is required.
 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
-1. Go to **Settings** > **Marketplace** and search for **PyGMC Geiger Counter**. If it is not listed yet, select **Add from link** and enter `Wikilicious/pygmc-ha`.
+1. Go to **Settings** > **Marketplace** and search for **PyGMC Geiger Counter**.
 2. Open it and select **Install**.
 
 ### HACS (Home Assistant 2026.5 to 2026.10)
 
-1. In HACS, search for **PyGMC Geiger Counter**. If it is not listed yet, open the menu, select **Custom repositories** and add `https://github.com/Wikilicious/pygmc-ha` with the type **Integration**.
+1. In HACS, search for **PyGMC Geiger Counter**.
 2. Download it and restart Home Assistant.
 
 ### Manual
